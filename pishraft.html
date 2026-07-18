@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>وضعیت پروژه</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+:root{
+
+--bg:#13171d;
+--bg2:#191f27;
+
+--card:#1d242d;
+
+--border:#2a323d;
+
+--text:#f6f7f9;
+
+--muted:#98a3b3;
+
+--green:#30d96b;
+
+--green-soft:#203c2b;
+
+--blue:#39b8ff;
+
+--blue-soft:#1d3446;
+
+--gray:#6d7886;
+
+}
+
+body{
+
+font-family:tahoma;
+
+background:
+
+radial-gradient(circle at top right,
+rgba(48,217,107,.05),
+transparent 30%),
+
+linear-gradient(
+180deg,
+#181d24,
+#101419);
+
+padding:35px 15px;
+
+color:var(--text);
+
+min-height:100vh;
+
+}
+
+.container{
+
+max-width:760px;
+
+margin:auto;
+
+}
+
+.card{
+
+background:linear-gradient(
+180deg,
+#212832,
+#1a2028);
+
+border:1px solid rgba(255,255,255,.05);
+
+border-radius:18px;
+
+padding:28px;
+
+box-shadow:
+
+0 20px 45px rgba(0,0,0,.35);
+
+}
+
+.header{
+
+display:flex;
+
+align-items:center;
+
+gap:16px;
+
+margin-bottom:28px;
+
+}
+
+.avatar{
+
+width:68px;
+
+height:68px;
+
+border-radius:50%;
+
+background:linear-gradient(
+135deg,
+#30d96b,
+#4ae584);
+
+padding:2px;
+
+}
+
+.avatar img{
+
+width:100%;
+
+height:100%;
+
+border-radius:50%;
+
+display:block;
+
+background:#d7d7d7;
+
+object-fit:cover;
+
+}
+
+.info h1{
+
+font-size:24px;
+
+font-weight:700;
+
+margin-bottom:6px;
+
+}
+
+.info p{
+
+font-size:14px;
+
+color:var(--muted);
+
+}
+
+.steps{
+
+display:flex;
+
+flex-direction:column;
+
+gap:10px;
+
+}
+
+.step{
+
+display:flex;
+
+align-items:center;
+
+gap:14px;
+
+padding:15px 18px;
+
+border-radius:14px;
+
+background:#232b35;
+
+border:1px solid rgba(255,255,255,.04);
+
+transition:.25s;
+
+}
+
+.step:hover{
+
+border-color:#30d96b55;
+
+transform:translateY(-2px);
+
+}
+
+.icon{
+
+width:36px;
+
+height:36px;
+
+border-radius:50%;
+
+display:flex;
+
+align-items:center;
+
+justify-content:center;
+
+font-size:17px;
+
+font-weight:bold;
+
+flex-shrink:0;
+
+}
+
+.done{
+
+background:#23442e;
+
+color:#4ef089;
+
+}
+
+.progress{
+
+background:#223c4f;
+
+color:#46c9ff;
+
+}
+
+.wait{
+
+background:#2f353d;
+
+color:#95a0ad;
+
+}
+
+.title{
+
+font-size:15px;
+
+font-weight:600;
+
+flex:1;
+
+}
+
+@media(max-width:600px){
+
+.card{
+
+padding:20px;
+
+}
+
+.header{
+
+align-items:flex-start;
+
+}
+
+.avatar{
+
+width:58px;
+
+height:58px;
+
+}
+
+.info h1{
+
+font-size:20px;
+
+}
+
+.title{
+
+font-size:14px;
+
+}
+
+.step{
+
+padding:13px 14px;
+
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card">
+
+<div class="header">
+
+<div class="avatar">
+
+<img src="https://placehold.co/200x200">
+
+</div>
+
+<div class="info">
+
+<h1>سارا محمدی</h1>
+
+<p>طراح رابط کاربری و تجربه کاربری</p>
+
+</div>
+
+</div>
+
+<div class="steps">
+  <div class="step">
+
+    <div class="icon done">✓</div>
+
+    <div class="title">
+        طراحی اولیه صفحات سایت
+    </div>
+
+</div>
+
+<div class="step">
+
+    <div class="icon done">✓</div>
+
+    <div class="title">
+        طراحی پنل مدیریت
+    </div>
+
+</div>
+
+<div class="step">
+
+    <div class="icon progress">⌛</div>
+
+    <div class="title">
+        برنامه‌نویسی بخش فروشگاه
+    </div>
+
+</div>
+
+<div class="step">
+
+    <div class="icon wait">○</div>
+
+    <div class="title">
+        اتصال درگاه پرداخت
+    </div>
+
+</div>
+
+<div class="step">
+
+    <div class="icon wait">○</div>
+
+    <div class="title">
+        تست نهایی پروژه
+    </div>
+
+</div>
+
+<div class="step">
+
+    <div class="icon wait">○</div>
+
+    <div class="title">
+        تحویل نهایی پروژه
+    </div>
+
+  </div>
+  </div>
+
+</div>
+
+</div>
+
+</body>
+
+</html>

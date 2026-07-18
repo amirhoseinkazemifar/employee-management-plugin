@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>در انتظار تخصیص کارمند</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+:root{
+
+--bg:#13171d;
+--card:#1d242d;
+--border:rgba(255,255,255,.06);
+
+--text:#f5f7fa;
+--muted:#9ba6b5;
+
+--green:#2fd36b;
+--green-hover:#3ee67c;
+
+}
+
+body{
+
+font-family:tahoma;
+
+background:
+
+radial-gradient(circle at top right,
+rgba(47,211,107,.07),
+transparent 30%),
+
+linear-gradient(
+180deg,
+#171b22,
+#101419);
+
+min-height:100vh;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+padding:20px;
+
+color:var(--text);
+
+}
+
+.wrapper{
+
+width:100%;
+max-width:760px;
+
+}
+
+.card{
+
+background:linear-gradient(
+180deg,
+#212832,
+#1b2129);
+
+border:1px solid var(--border);
+
+border-radius:20px;
+
+padding:40px 35px;
+
+text-align:center;
+
+box-shadow:
+0 20px 60px rgba(0,0,0,.35);
+
+}
+
+.icon{
+
+width:72px;
+height:72px;
+
+margin:auto;
+
+border-radius:50%;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+background:rgba(47,211,107,.12);
+
+border:1px solid rgba(47,211,107,.25);
+
+font-size:34px;
+
+margin-bottom:22px;
+
+}
+
+.title{
+
+font-size:28px;
+
+font-weight:700;
+
+margin-bottom:15px;
+
+}
+
+.desc{
+
+font-size:15px;
+
+line-height:2;
+
+color:var(--muted);
+
+max-width:520px;
+
+margin:auto;
+
+}
+
+.action{
+
+margin-top:35px;
+
+display:inline-flex;
+
+align-items:center;
+
+justify-content:center;
+
+height:46px;
+
+padding:0 24px;
+
+border-radius:12px;
+
+background:var(--green);
+
+color:#111;
+
+font-size:14px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+transition:.3s;
+
+border:none;
+
+}
+
+.action:hover{
+
+background:var(--green-hover);
+
+transform:translateY(-2px);
+
+}
+
+@media(max-width:700px){
+
+.card{
+
+padding:28px 22px;
+
+}
+
+.icon{
+
+width:62px;
+height:62px;
+
+font-size:28px;
+
+}
+
+.title{
+
+font-size:22px;
+
+}
+
+.desc{
+
+font-size:14px;
+
+}
+
+.action{
+
+width:100%;
+
+}
+
+}
+  </style>
+
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <div class="card">
+
+        <div class="icon">
+
+            ⏳
+
+        </div>
+
+        <h1 class="title">
+
+            پروژه در انتظار تخصیص کارمند
+
+        </h1>
+
+        <p class="desc">
+
+            این پروژه هنوز به هیچ کارمندی اختصاص داده نشده است.
+            پس از انتخاب و تخصیص کارمند، اطلاعات کامل کارمند، وضعیت انجام پروژه
+            و مراحل پیشرفت در همین صفحه نمایش داده خواهد شد.
+
+        </p>
+
+        <button class="action">
+
+            تخصیص کارمند
+
+        </button>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>سفارشات</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+:root{
+
+--bg:#12171d;
+
+--card:#1d242d;
+
+--border:rgba(255,255,255,.06);
+
+--text:#f5f7fa;
+
+--muted:#98a4b5;
+
+--green:#2fd36b;
+
+--greenHover:#43e67d;
+
+}
+
+body{
+
+font-family:tahoma;
+
+background:
+
+radial-gradient(circle at top right,
+rgba(47,211,107,.08),
+transparent 30%),
+
+linear-gradient(
+180deg,
+#181d24,
+#11161c);
+
+min-height:100vh;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+padding:20px;
+
+color:var(--text);
+
+}
+
+.wrapper{
+
+width:100%;
+
+max-width:760px;
+
+}
+
+.card{
+
+background:
+
+linear-gradient(
+180deg,
+#222933,
+#1b2129);
+
+border:1px solid var(--border);
+
+border-radius:18px;
+
+padding:45px 35px;
+
+text-align:center;
+
+box-shadow:
+
+0 20px 50px rgba(0,0,0,.35);
+
+}
+
+.icon{
+
+width:82px;
+
+height:82px;
+
+margin:auto;
+
+border-radius:50%;
+
+display:flex;
+
+align-items:center;
+
+justify-content:center;
+
+background:rgba(47,211,107,.10);
+
+border:1px solid rgba(47,211,107,.25);
+
+font-size:38px;
+
+margin-bottom:22px;
+
+}
+
+.title{
+
+font-size:27px;
+
+font-weight:700;
+
+margin-bottom:16px;
+
+}
+
+.desc{
+
+font-size:15px;
+
+line-height:2;
+
+color:var(--muted);
+
+max-width:520px;
+
+margin:auto;
+
+}
+
+.action{
+
+margin-top:34px;
+
+height:46px;
+
+padding:0 24px;
+
+border:none;
+
+border-radius:12px;
+
+background:var(--green);
+
+color:#111;
+
+font-size:14px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+transition:.3s;
+
+}
+
+.action:hover{
+
+background:var(--greenHover);
+
+transform:translateY(-2px);
+
+}
+
+@media(max-width:700px){
+
+.card{
+
+padding:30px 22px;
+
+}
+
+.icon{
+
+width:68px;
+
+height:68px;
+
+font-size:30px;
+
+}
+
+.title{
+
+font-size:22px;
+
+}
+
+.desc{
+
+font-size:14px;
+
+}
+
+.action{
+
+width:100%;
+
+}
+
+}
+  </style>
+
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <div class="card">
+
+        <div class="icon">
+
+            📦
+
+        </div>
+
+        <h1 class="title">
+
+            هنوز سفارشی ثبت نشده است
+
+        </h1>
+
+        <p class="desc">
+
+            در حال حاضر هیچ سفارشی برای شما ثبت نشده است.
+            پس از ثبت اولین سفارش، اطلاعات و وضعیت سفارش‌ها
+            در همین بخش نمایش داده خواهد شد.
+
+        </p>
+
+        <button class="action">
+
+            ثبت سفارش جدید
+
+        </button>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

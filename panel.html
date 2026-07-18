@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پنل مدیریت کارمندان</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:tahoma;background:#0d1217;color:#fff;padding:20px}
+.container{max-width:760px;margin:auto}
+.actions{display:grid;gap:14px}
+.actions button{height:62px;border:0;border-radius:16px;font-size:18px;font-weight:bold;color:#fff;cursor:pointer}
+.actions .p{background:#2da67c}.actions .s{background:#39434a}
+h2{margin:28px 0 18px;font-size:28px}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;background:#182026;padding:10px;border-radius:18px}
+.tabs button{height:52px;border:0;border-radius:12px;background:transparent;color:#b7c1c8}
+.tabs .active{background:#2b353d;color:#fff}
+.card{margin-top:22px;background:#11181d;border:1px solid #2c8b70;border-radius:22px;padding:20px}
+.badge{display:inline-block;background:#17352d;color:#52d59f;padding:8px 14px;border-radius:30px;font-size:14px}
+.title{font-size:28px;margin-top:16px}
+.owner{display:flex;align-items:center;gap:8px;color:#aeb8bf;margin-top:10px}
+.owner svg{width:18px;height:18px;stroke:#8ad8b0}
+.info{display:flex;justify-content:space-between;color:#aeb8bf;margin:18px 0 8px}
+.bar{height:8px;background:#202b31;border-radius:99px;overflow:hidden}
+.fill{height:100%;width:65%;background:#2da67c}
+.tasks{margin-top:20px;background:#0b1014;border-radius:16px;padding:14px}
+.task{display:flex;align-items:center;gap:10px;padding:10px 0}
+.task input{display:none}
+.box{width:24px;height:24px;border:2px solid #50606b;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.task input:checked+.box{background:#2da67c;border-color:#2da67c}
+.task input:checked+.box:after{content:"✓";color:#fff;font-weight:bold}
+.task.done span:last-child{color:#fff}
+hr{border:none;height:1px;background:#26323a;margin:18px 0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btns button{height:56px;border:0;border-radius:14px;font-size:16px;font-weight:bold}
+.chat{background:#39434a;color:#fff}
+.submit{background:#4b5a55;color:#d8d8d8;opacity:.5;cursor:not-allowed}
+.submit.enabled{background:#2da67c;opacity:1;cursor:pointer;color:#fff}
+@media(max-width:600px){
+.tabs,.btns{grid-template-columns:1fr}
+.title{font-size:22px}
+}
+.bankbox{margin-top:14px;background:#182026;border-radius:16px;padding:16px}.bankrow{display:flex;gap:10px;flex-wrap:wrap}.bankrow input{flex:1;min-width:220px;height:52px;border-radius:12px;border:1px solid #2c8b70;background:#0d1217;color:#fff;padding:0 14px}.bankrow button{height:52px;padding:0 24px;border:0;border-radius:12px;background:#2da67c;color:#fff}</style>
+</head>
+<body>
+<div class="container">
+<div class="actions">
+<button class="p">درخواست پروژه جدید</button>
+<button class="s">پیام به مدیریت</button>
+</div>
+<div class="bankbox"><div style="font-weight:bold;margin-bottom:10px">شماره کارت</div><div class="bankrow"><input placeholder="شماره کارت"><button>ارسال</button></div></div><h2>مدیریت پروژه‌ها</h2>
+<div class="tabs">
+<button class="active">همه پروژه‌ها</button>
+<button>در حال انجام</button>
+<button>تکمیل شده</button>
+<button>نیاز به بازبینی</button>
+</div>
+
+<div class="card">
+<span class="badge">در حال انجام</span>
+<div class="title">سایت فروشگاهی سبز کالا</div>
+<div class="owner">
+<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/></svg>
+<span>امیرحسین کاظمی</span>
+</div>
+<div class="info"><span>پیشرفت پروژه</span><span>65%</span></div>
+<div class="bar"><div class="fill"></div></div>
+
+<div class="tasks">
+<label class="task"><input type="checkbox"><span class="box"></span><span>تایید قرارداد اولیه</span></label>
+<label class="task"><input type="checkbox"><span class="box"></span><span>طراحی رابط کاربری (UI)</span></label>
+<label class="task"><input type="checkbox"><span class="box"></span><span>کدنویسی قالب وردپرس</span></label>
+<label class="task"><input type="checkbox"><span class="box"></span><span>تست و دیباگ نهایی</span></label>
+</div>
+
+<hr>
+
+<div class="btns">
+<button class="chat">چت با مشتری</button>
+<button class="submit" disabled>تحویل پروژه</button>
+</div>
+</div>
+</div>
+<script>
+const checks=[...document.querySelectorAll('.task input')];
+const btn=document.querySelector('.submit');
+function update(){
+ const ok=checks.every(c=>c.checked);
+ btn.disabled=!ok;
+ btn.classList.toggle('enabled',ok);
+}
+checks.forEach(c=>c.addEventListener('change',update));
+</script>
+</body></html>

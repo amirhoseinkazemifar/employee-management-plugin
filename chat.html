@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>گفتگو با کارمند</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+:root{
+
+--bg:#12171d;
+
+--card:#1c232d;
+
+--card2:#252d38;
+
+--border:rgba(255,255,255,.05);
+
+--text:#F5F7FA;
+
+--muted:#95A1B1;
+
+--green:#2FD36B;
+
+--green2:#45E87E;
+
+--greenSoft:rgba(47,211,107,.12);
+
+--receive:#242C37;
+
+--send:#214A33;
+
+}
+
+html{
+
+scroll-behavior:smooth;
+
+}
+
+body{
+
+font-family:tahoma;
+
+background:
+
+radial-gradient(circle at top right,
+rgba(47,211,107,.06),
+transparent 28%),
+
+radial-gradient(circle at bottom left,
+rgba(47,211,107,.04),
+transparent 35%),
+
+linear-gradient(
+180deg,
+#191E25,
+#11161C);
+
+height:100vh;
+
+overflow:hidden;
+
+color:var(--text);
+
+}
+
+.chat-wrapper{
+
+max-width:900px;
+
+height:calc(100vh - 40px);
+
+margin:20px auto;
+
+display:flex;
+
+flex-direction:column;
+
+background:linear-gradient(
+180deg,
+#202731,
+#1A2028);
+
+border-radius:22px;
+
+overflow:hidden;
+
+border:1px solid var(--border);
+
+box-shadow:
+
+0 25px 70px rgba(0,0,0,.40);
+
+}
+
+.chat-header{
+
+height:78px;
+
+padding:0 24px;
+
+display:flex;
+
+align-items:center;
+
+justify-content:space-between;
+
+background:rgba(255,255,255,.02);
+
+border-bottom:1px solid rgba(255,255,255,.04);
+
+backdrop-filter:blur(15px);
+
+}
+
+.user{
+
+display:flex;
+
+align-items:center;
+
+gap:15px;
+
+}
+
+.avatar{
+
+width:52px;
+
+height:52px;
+
+border-radius:50%;
+
+padding:2px;
+
+background:
+
+linear-gradient(
+135deg,
+var(--green),
+var(--green2));
+
+}
+
+.avatar img{
+
+width:100%;
+
+height:100%;
+
+display:block;
+
+border-radius:50%;
+
+object-fit:cover;
+
+background:#d8d8d8;
+
+}
+
+.user-info{
+
+display:flex;
+
+flex-direction:column;
+
+gap:4px;
+
+}
+
+.user-info h2{
+
+font-size:17px;
+
+font-weight:700;
+
+}
+
+.user-info span{
+
+font-size:13px;
+
+color:#63E892;
+
+}
+
+.chat-body{
+
+flex:1;
+
+overflow-y:auto;
+
+padding:28px;
+
+display:flex;
+
+flex-direction:column;
+
+gap:18px;
+
+}
+
+.message{
+
+display:flex;
+
+gap:12px;
+
+max-width:78%;
+
+align-items:flex-end;
+
+}
+
+.message img{
+
+width:38px;
+
+height:38px;
+
+border-radius:50%;
+
+object-fit:cover;
+
+background:#ccc;
+
+flex-shrink:0;
+
+}
+
+.bubble{
+
+padding:14px 16px;
+
+border-radius:18px;
+
+line-height:1.9;
+
+font-size:14px;
+
+position:relative;
+
+}
+
+.receive{
+
+align-self:flex-start;
+
+}
+
+.receive .bubble{
+
+background:var(--receive);
+
+border:1px solid rgba(255,255,255,.05);
+
+}
+
+.send{
+
+align-self:flex-end;
+
+flex-direction:row-reverse;
+
+}
+
+.send .bubble{
+
+background:var(--send);
+
+border:1px solid rgba(47,211,107,.15);
+
+}
+
+.time{
+
+margin-top:8px;
+
+font-size:11px;
+
+color:var(--muted);
+
+}
+
+.file-box{
+
+margin-top:10px;
+
+padding:12px 14px;
+
+border-radius:12px;
+
+background:rgba(255,255,255,.04);
+
+display:flex;
+
+align-items:center;
+
+gap:10px;
+
+font-size:13px;
+
+}
+
+.chat-input{
+
+padding:18px;
+
+display:flex;
+
+gap:12px;
+
+align-items:center;
+
+background:#1A2028;
+
+border-top:1px solid rgba(255,255,255,.05);
+
+}
+
+.input{
+
+flex:1;
+
+height:52px;
+
+border:none;
+
+outline:none;
+
+border-radius:14px;
+
+padding:0 18px;
+
+background:#242C37;
+
+color:white;
+
+font-size:14px;
+
+}
+
+.attach{
+
+width:52px;
+
+height:52px;
+
+border-radius:14px;
+
+display:flex;
+
+align-items:center;
+
+justify-content:center;
+
+background:#242C37;
+
+cursor:pointer;
+
+font-size:22px;
+
+transition:.25s;
+
+}
+
+.attach:hover{
+
+background:#2C3642;
+
+}
+
+.send-btn{
+
+height:52px;
+
+padding:0 22px;
+
+border:none;
+
+border-radius:14px;
+
+background:linear-gradient(
+135deg,
+var(--green),
+var(--green2));
+
+color:#08120D;
+
+font-weight:bold;
+
+cursor:pointer;
+
+transition:.25s;
+
+}
+
+.send-btn:hover{
+
+transform:translateY(-2px);
+
+}
+
+@media(max-width:768px){
+
+.chat-wrapper{
+
+margin:0;
+
+height:100vh;
+
+border-radius:0;
+
+}
+
+.chat-body{
+
+padding:18px;
+
+}
+
+.message{
+
+max-width:92%;
+
+}
+
+.chat-header{
+
+padding:0 16px;
+
+}
+
+.user-info h2{
+
+font-size:15px;
+
+}
+
+.input{
+
+font-size:13px;
+
+}
+
+.send-btn{
+
+padding:0 16px;
+
+}
+
+}
+ </style>
+
+</head>
+
+<body>
+
+<div class="chat-wrapper">
+
+    <div class="chat-header">
+
+        <div class="user">
+
+            <div class="avatar">
+
+                <img src="https://placehold.co/200x200">
+
+            </div>
+
+            <div class="user-info">
+
+                <h2>سارا محمدی</h2>
+
+                <span>🟢 آنلاین</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="chat-body">
+
+        <div class="message receive">
+
+            <img src="https://placehold.co/100x100">
+
+            <div>
+
+                <div class="bubble">
+
+                    سلام وقت بخیر 🌹
+
+                    <div class="time">
+
+                        امروز - 09:42
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="message send">
+
+            <img src="https://placehold.co/100x100">
+
+            <div>
+
+                <div class="bubble">
+
+                    سلام، ممنون. لطفاً وضعیت پروژه را اعلام کنید.
+
+                    <div class="time">
+
+                        امروز - 09:44
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="message receive">
+
+            <img src="https://placehold.co/100x100">
+
+            <div>
+
+                <div class="bubble">
+
+                    در حال حاضر طراحی صفحات تقریباً به پایان رسیده است و امروز نسخه جدید را ارسال می‌کنم.
+
+                    <div class="file-box">
+
+                        📄 فایل طراحی رابط کاربری.fig
+
+                    </div>
+
+                    <div class="time">
+
+                        امروز - 09:47
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="message send">
+
+            <img src="https://placehold.co/100x100">
+
+            <div>
+
+                <div class="bubble">
+
+                    بسیار عالی، منتظر دریافت فایل هستم.
+
+                    <div class="time">
+
+                        امروز - 09:49
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="chat-input">
+
+        <button class="attach">
+
+            📎
+
+        </button>
+
+        <input
+            class="input"
+            type="text"
+            placeholder="پیام خود را بنویسید...">
+
+        <button class="send-btn">
+
+            ارسال
+
+        </button>
+
+</div>
+  </div>
+
+<style>
+
+/* اسکرول بار */
+
+.chat-body::-webkit-scrollbar{
+
+width:8px;
+
+}
+
+.chat-body::-webkit-scrollbar-track{
+
+background:transparent;
+
+}
+
+.chat-body::-webkit-scrollbar-thumb{
+
+background:rgba(47,211,107,.28);
+
+border-radius:999px;
+
+}
+
+.chat-body::-webkit-scrollbar-thumb:hover{
+
+background:rgba(47,211,107,.45);
+
+}
+
+/* افکت های نرم */
+
+.bubble{
+
+transition:.25s ease;
+
+}
+
+.receive .bubble:hover{
+
+background:#2a3340;
+
+}
+
+.send .bubble:hover{
+
+background:#28593d;
+
+}
+
+.attach,
+
+.send-btn,
+
+.input{
+
+transition:.25s ease;
+
+}
+
+.input:focus{
+
+border:1px solid rgba(47,211,107,.35);
+
+box-shadow:
+
+0 0 0 4px rgba(47,211,107,.08);
+
+}
+
+.send-btn:active{
+
+transform:scale(.97);
+
+}
+
+.attach:active{
+
+transform:scale(.95);
+
+}
+
+.avatar{
+
+transition:.3s;
+
+}
+
+.avatar:hover{
+
+transform:scale(1.05);
+
+box-shadow:
+
+0 0 22px rgba(47,211,107,.35);
+
+}
+
+</style>
+
+</body>
+
+</html>
