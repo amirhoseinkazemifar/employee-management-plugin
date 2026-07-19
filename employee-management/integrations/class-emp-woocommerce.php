@@ -116,8 +116,8 @@ class EMP_WooCommerce {
 			return;
 		}
 
-		$project_type = isset( $_POST['emp_project_type'] ) && 'multi' === wp_unslash( $_POST['emp_project_type'] ) ? 'multi' : 'single';
-		$support_days = max( 0, (int) wp_unslash( $_POST['emp_support_days'] ?? 30 ) );
+		$project_type = isset( $_POST['emp_project_type'] ) && 'multi' === sanitize_key( wp_unslash( (string) $_POST['emp_project_type'] ) ) ? 'multi' : 'single';
+		$support_days = max( 0, (int) ( isset( $_POST['emp_support_days'] ) ? wp_unslash( $_POST['emp_support_days'] ) : 30 ) );
 		$tasks        = isset( $_POST['emp_project_tasks'] ) ? (array) wp_unslash( $_POST['emp_project_tasks'] ) : array();
 		$tasks        = array_values( array_filter( array_map( 'sanitize_text_field', $tasks ) ) );
 

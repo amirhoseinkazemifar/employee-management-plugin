@@ -102,16 +102,22 @@ class EMP_DB {
 
 		$tables[] = "CREATE TABLE {$prefix}emp_chat_attachments (
 			id bigint(20) NOT NULL AUTO_INCREMENT,
-			message_id bigint(20) NOT NULL,
+			message_id bigint(20) NOT NULL DEFAULT 0,
+			project_id bigint(20) NOT NULL DEFAULT 0,
+			sender_id bigint(20) NOT NULL DEFAULT 0,
 			attachment_id bigint(20) NOT NULL,
 			file_name varchar(255) NOT NULL,
 			file_type varchar(100) NOT NULL DEFAULT '',
+			file_url varchar(500) NOT NULL DEFAULT '',
+			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),
-			KEY message_id (message_id)
+			KEY message_id (message_id),
+			KEY project_id (project_id)
 		) {$charset_collate};";
 
 		$tables[] = "CREATE TABLE {$prefix}emp_otp_tokens (
 			id bigint(20) NOT NULL AUTO_INCREMENT,
+			user_id bigint(20) NOT NULL DEFAULT 0,
 			identifier varchar(100) NOT NULL,
 			token_hash varchar(255) NOT NULL,
 			type varchar(10) NOT NULL DEFAULT 'phone',
@@ -121,6 +127,7 @@ class EMP_DB {
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),
 			KEY identifier (identifier),
+			KEY user_id (user_id),
 			KEY expires_at (expires_at)
 		) {$charset_collate};";
 

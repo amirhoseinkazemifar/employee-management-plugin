@@ -617,32 +617,11 @@ if ( ! class_exists( 'EMP_Employee_Panel' ) ) {
         }
 
         public static function encrypt_card( $card_number ) {
-            $key = hash( 'sha256', wp_salt( 'auth' ), true );
-            if ( function_exists( 'openssl_encrypt' ) ) {
-                $iv        = random_bytes( 16 );
-                $encrypted = openssl_encrypt( $card_number, 'AES-256-CBC', $key, 0, $iv );
-                if ( false !== $encrypted ) {
-                    return base64_encode( $iv . '::' . $encrypted );
-                }
-            }
-
-            return base64_encode( $card_number );
+            return EMP_Helpers::encrypt_card( $card_number );
         }
 
         public static function decrypt_card( $encoded ) {
-            $raw = base64_decode( (string) $encoded, true );
-            if ( false === $raw ) {
-                return '';
-            }
-
-            $key = hash( 'sha256', wp_salt( 'auth' ), true );
-            if ( function_exists( 'openssl_decrypt' ) && false !== strpos( $raw, '::' ) ) {
-                list( $iv, $encrypted ) = explode( '::', $raw, 2 );
-                $decrypted = openssl_decrypt( $encrypted, 'AES-256-CBC', $key, 0, $iv );
-                return false !== $decrypted ? $decrypted : '';
-            }
-
-            return preg_match( '/^\d{16}$/', $raw ) ? $raw : '';
+            return EMP_Helpers::decrypt_card( $encoded );
         }
 
         public function get_page_url_by_shortcode( $shortcode, $fallback = '' ) {

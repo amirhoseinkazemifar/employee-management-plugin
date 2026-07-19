@@ -50,6 +50,7 @@ class EMP_Admin_Logs {
 			<h1><?php esc_html_e( 'گزارش فعاليت', 'employee-management' ); ?></h1>
 			<form method="get">
 				<input type="hidden" name="page" value="emp_admin_logs">
+				<?php wp_nonce_field( 'emp_logs_filter', 'emp_logs_nonce' ); ?>
 				<?php $list_table->display(); ?>
 			</form>
 		</div>
@@ -66,6 +67,13 @@ class EMP_Admin_Logs_List_Table extends WP_List_Table {
 	 */
 	public function prepare_items() {
 		global $wpdb;
+
+		// Verify nonce when filtering is applied.
+		if ( ! empty( $_REQUEST['filter_action_key'] ) || ! empty( $_REQUEST['filter_actor'] ) || ! empty( $_REQUEST['filter_from'] ) || ! empty( $_REQUEST['filter_to'] ) ) {
+			if ( ! isset( $_REQUEST['emp_logs_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['emp_logs_nonce'] ) ), 'emp_logs_filter' ) ) {
+				wp_die( esc_html__( 'درخواست نامعتبر است.', 'employee-management' ) );
+			}
+		}
 
 		$action = isset( $_REQUEST['filter_action_key'] ) ? sanitize_key( wp_unslash( $_REQUEST['filter_action_key'] ) ) : '';
 		$actor  = isset( $_REQUEST['filter_actor'] ) ? absint( wp_unslash( $_REQUEST['filter_actor'] ) ) : 0;

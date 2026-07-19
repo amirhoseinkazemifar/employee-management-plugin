@@ -158,32 +158,42 @@ class EMP_Helpers {
 	}
 
 	/**
-	 * Encrypt card number.
+	 * Encrypt card number using AES-256-CBC with random IV.
 	 *
 	 * @param string $card Card number.
-	 * @return string
+	 * @return string Base64-encoded iv:ciphertext string.
 	 */
 	public static function encrypt_card( $card ) {
 		$card = preg_replace( '/\D+/', '', (string) $card );
 		$key  = hash( 'sha256', AUTH_KEY, true );
-		$iv   = substr( hash( 'sha256', SECURE_AUTH_KEY ), 0, 16 );
+		$iv   = random_bytes( 16 );
 
-		$encrypted = openssl_encrypt( $card, 'AES-256-CBC', $key, 0, $iv );
+		$encrypted = openssl_encrypt( $card, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv );
 
-		return false !== $encrypted ? $encrypted : '';
+		if ( false === $encrypted ) {
+			return '';
+		}
+
+		return base64_encode( $iv . $encrypted ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 	}
 
 	/**
 	 * Decrypt card number.
 	 *
-	 * @param string $encrypted Encrypted card.
+	 * @param string $encrypted Base64-encoded iv:ciphertext string.
 	 * @return string
 	 */
 	public static function decrypt_card( $encrypted ) {
-		$key = hash( 'sha256', AUTH_KEY, true );
-		$iv  = substr( hash( 'sha256', SECURE_AUTH_KEY ), 0, 16 );
+		$raw = base64_decode( (string) $encrypted, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+		if ( false === $raw || strlen( $raw ) < 17 ) {
+			return '';
+		}
 
-		$decrypted = openssl_decrypt( (string) $encrypted, 'AES-256-CBC', $key, 0, $iv );
+		$key       = hash( 'sha256', AUTH_KEY, true );
+		$iv        = substr( $raw, 0, 16 );
+		$ciphertext = substr( $raw, 16 );
+
+		$decrypted = openssl_decrypt( $ciphertext, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv );
 
 		return false !== $decrypted ? $decrypted : '';
 	}

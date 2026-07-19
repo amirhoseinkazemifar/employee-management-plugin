@@ -440,13 +440,13 @@ if ( ! class_exists( 'EMP_Ajax' ) ) {
                 $this->panel_logic->wpdb->insert(
                     $table,
                     array(
-                        'project_id'     => $project_id,
-                        'user_id'        => $user_id,
-                        'attachment_id'  => $wp_attachment_id,
-                        'message_id'     => 0,
-                        'file_name'      => sanitize_file_name( $file['name'] ),
-                        'file_url'       => esc_url_raw( $uploaded['url'] ),
-                        'created_at'     => current_time( 'mysql' ),
+                        'project_id'    => $project_id,
+                        'sender_id'     => $user_id,
+                        'attachment_id' => $wp_attachment_id,
+                        'message_id'    => 0,
+                        'file_name'     => sanitize_file_name( $file['name'] ),
+                        'file_url'      => esc_url_raw( $uploaded['url'] ),
+                        'created_at'    => current_time( 'mysql' ),
                     ),
                     array( '%d', '%d', '%d', '%d', '%s', '%s', '%s' )
                 );
