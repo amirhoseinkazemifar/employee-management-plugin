@@ -32,6 +32,7 @@ class EMP_Admin_Menu {
 		add_submenu_page( 'emp_admin_dashboard', __( 'کارمندان', 'employee-management' ), __( 'کارمندان', 'employee-management' ), 'emp_manage_employees', 'emp_admin_employees', array( 'EMP_Admin_Employees', 'render_page' ) );
 		add_submenu_page( 'emp_admin_dashboard', __( 'پروژه‌ها', 'employee-management' ), __( 'پروژه‌ها', 'employee-management' ), 'emp_manage_projects', 'emp_admin_projects', array( 'EMP_Admin_Projects', 'render_page' ) );
 		add_submenu_page( 'emp_admin_dashboard', __( 'سفارشات', 'employee-management' ), __( 'سفارشات', 'employee-management' ), 'emp_manage_projects', 'emp_admin_orders', array( 'EMP_Admin_Orders', 'render_page' ) );
+		add_submenu_page( 'emp_admin_dashboard', __( 'چت‌ها', 'employee-management' ), __( 'چت‌ها', 'employee-management' ), 'emp_manage_employees', 'emp_admin_chat', array( 'EMP_Admin_Chat', 'render_page' ) );
 		add_submenu_page( 'emp_admin_dashboard', __( 'گزارش‌ها', 'employee-management' ), __( 'گزارش‌ها', 'employee-management' ), 'emp_view_reports', 'emp_admin_reports', array( 'EMP_Admin_Reports', 'render_page' ) );
 		add_submenu_page( 'emp_admin_dashboard', __( 'تنظيمات', 'employee-management' ), __( 'تنظيمات', 'employee-management' ), 'emp_manage_settings', 'emp_admin_settings', array( 'EMP_Admin_Settings', 'render_page' ) );
 		add_submenu_page( 'emp_admin_dashboard', __( 'گزارش فعاليت', 'employee-management' ), __( 'گزارش فعاليت', 'employee-management' ), 'emp_view_reports', 'emp_admin_logs', array( 'EMP_Admin_Logs', 'render_page' ) );
