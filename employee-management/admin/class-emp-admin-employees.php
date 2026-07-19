@@ -17,6 +17,13 @@ class EMP_Admin_Employees {
 	private static $instance = null;
 
 	/**
+	 * Guard flag to prevent infinite recursion in pre_get_users.
+	 *
+	 * @var bool
+	 */
+	private static $in_users_query = false;
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
@@ -26,6 +33,10 @@ class EMP_Admin_Employees {
 		add_action( 'pre_get_users', array( $this, 'customize_users_query' ) );
 		add_action( 'admin_notices', array( $this, 'render_pending_projects_notice' ) );
 		add_action( 'admin_post_emp_save_employee', array( $this, 'handle_save_employee' ) );
+		add_action( 'show_user_profile', array( $this, 'render_user_profile_fields' ) );
+		add_action( 'edit_user_profile', array( $this, 'render_user_profile_fields' ) );
+		add_action( 'personal_options_update', array( $this, 'save_user_profile_fields' ) );
+		add_action( 'edit_user_profile_update', array( $this, 'save_user_profile_fields' ) );
 	}
 
 	/**
@@ -121,6 +132,23 @@ class EMP_Admin_Employees {
 								</select>
 							</td>
 						</tr>
+						<tr>
+							<th scope="row"><label for="emp_commission_percent"><?php esc_html_e( 'درصد کميسيون (%)', 'employee-management' ); ?></label></th>
+							<td>
+								<?php
+								$commission = 0.0;
+								if ( $user_id > 0 ) {
+									global $wpdb;
+									$row = $wpdb->get_row( $wpdb->prepare( "SELECT commission_percent FROM {$wpdb->prefix}emp_employees WHERE user_id = %d", $user_id ) );
+									if ( $row ) {
+										$commission = (float) $row->commission_percent;
+									}
+								}
+								?>
+								<input name="emp_commission_percent" id="emp_commission_percent" type="number" min="0" max="100" step="0.01" class="small-text" value="<?php echo esc_attr( number_format( $commission, 2, '.', '' ) ); ?>">
+								<p class="description"><?php esc_html_e( 'درصد کميسيون اين کارمند از هر پروژه (0 تا 100).', 'employee-management' ); ?></p>
+							</td>
+						</tr>
 					</tbody>
 				</table>
 				<?php submit_button( __( 'ذخيره کارمند', 'employee-management' ) ); ?>
@@ -147,6 +175,7 @@ class EMP_Admin_Employees {
 		$name             = sanitize_text_field( wp_unslash( $_POST['new_user_name'] ?? '' ) );
 		$email            = sanitize_email( wp_unslash( $_POST['new_user_email'] ?? '' ) );
 		$phone            = sanitize_text_field( wp_unslash( $_POST['new_user_phone'] ?? '' ) );
+		$commission       = min( 100.0, max( 0.0, (float) ( isset( $_POST['emp_commission_percent'] ) ? wp_unslash( $_POST['emp_commission_percent'] ) : 0 ) ) );
 
 		if ( $existing_user_id > 0 ) {
 			$user_id = $existing_user_id;
@@ -197,19 +226,20 @@ class EMP_Admin_Employees {
 		if ( $exists ) {
 			$wpdb->update(
 				$wpdb->prefix . 'emp_employees',
-				array( 'status' => 'active', 'updated_at' => current_time( 'mysql' ) ),
+				array( 'status' => 'active', 'commission_percent' => $commission, 'updated_at' => current_time( 'mysql' ) ),
 				array( 'user_id' => $user_id ),
-				array( '%s', '%s' ),
+				array( '%s', '%f', '%s' ),
 				array( '%d' )
 			);
 		} else {
 			$wpdb->insert(
 				$wpdb->prefix . 'emp_employees',
 				array(
-					'user_id' => $user_id,
-					'status'  => 'active',
+					'user_id'            => $user_id,
+					'status'             => 'active',
+					'commission_percent' => $commission,
 				),
-				array( '%d', '%s' )
+				array( '%d', '%s', '%f' )
 			);
 		}
 
@@ -257,16 +287,27 @@ class EMP_Admin_Employees {
 	 * @return void
 	 */
 	public function customize_users_query( $query ) {
+		// Guard against infinite recursion: this method itself calls get_users()
+		// which fires pre_get_users again.
+		if ( self::$in_users_query ) {
+			return;
+		}
+
 		if ( ! is_admin() || 'users.php' !== $GLOBALS['pagenow'] ) {
 			return;
 		}
 
+		self::$in_users_query = true;
+
 		$user_ids = get_users(
 			array(
-				'role__in' => array( 'seller', 'ticket_manager' ),
-				'fields'   => 'ID',
+				'role__in'      => array( 'seller', 'ticket_manager' ),
+				'fields'        => 'ID',
+				'no_found_rows' => true,
 			)
 		);
+
+		self::$in_users_query = false;
 
 		if ( empty( $user_ids ) ) {
 			return;
@@ -327,6 +368,123 @@ class EMP_Admin_Employees {
 			'idle'       => __( 'آزاد', 'employee-management' ),
 		);
 		return $labels[ $status ] ?? __( 'نامشخص', 'employee-management' );
+	}
+
+	/**
+	 * Render bank card and commission fields on WP user profile page.
+	 *
+	 * @param WP_User $user Profile user.
+	 * @return void
+	 */
+	public function render_user_profile_fields( $user ) {
+		if ( ! current_user_can( 'emp_manage_employees' ) && get_current_user_id() !== (int) $user->ID ) {
+			return;
+		}
+
+		if ( ! EMP_Roles::is_employee( $user ) && ! current_user_can( 'emp_manage_employees' ) ) {
+			return;
+		}
+
+		global $wpdb;
+		$row            = $wpdb->get_row( $wpdb->prepare( "SELECT card_number, updated_at FROM {$wpdb->prefix}emp_bank_info WHERE user_id = %d", $user->ID ) );
+		$masked_card    = $row ? EMP_Helpers::mask_card( EMP_Helpers::decrypt_card( $row->card_number ) ) : '';
+		$emp_row        = $wpdb->get_row( $wpdb->prepare( "SELECT commission_percent FROM {$wpdb->prefix}emp_employees WHERE user_id = %d", $user->ID ) );
+		$commission     = $emp_row ? (float) $emp_row->commission_percent : 0.0;
+		?>
+		<h2><?php esc_html_e( 'اطلاعات مالي کارمند', 'employee-management' ); ?></h2>
+		<table class="form-table" role="presentation">
+			<tbody>
+				<tr>
+					<th scope="row"><label for="emp_card_number"><?php esc_html_e( 'شماره کارت بانکي', 'employee-management' ); ?></label></th>
+					<td>
+						<?php wp_nonce_field( 'emp_save_profile_' . $user->ID, 'emp_profile_nonce' ); ?>
+						<input type="text" id="emp_card_number" name="emp_card_number" class="regular-text" maxlength="19" placeholder="XXXX-XXXX-XXXX-XXXX" value="">
+						<?php if ( $masked_card ) : ?>
+							<p class="description"><?php echo esc_html( sprintf( __( 'شماره کارت فعلي: %s (به‌روزرساني: %s)', 'employee-management' ), $masked_card, EMP_Helpers::format_persian_date( $row->updated_at ) ) ); ?></p>
+						<?php else : ?>
+							<p class="description"><?php esc_html_e( 'شماره کارت ثبت نشده است.', 'employee-management' ); ?></p>
+						<?php endif; ?>
+						<p class="description"><?php esc_html_e( 'براي تغيير شماره کارت، شماره جديد را وارد کنيد. در صورت خالي بودن، تغييري اعمال نمي‌شود.', 'employee-management' ); ?></p>
+					</td>
+				</tr>
+				<?php if ( current_user_can( 'emp_manage_employees' ) ) : ?>
+				<tr>
+					<th scope="row"><label for="emp_commission_profile"><?php esc_html_e( 'درصد کميسيون (%)', 'employee-management' ); ?></label></th>
+					<td>
+						<input type="number" id="emp_commission_profile" name="emp_commission_profile" class="small-text" min="0" max="100" step="0.01" value="<?php echo esc_attr( number_format( $commission, 2, '.', '' ) ); ?>">
+						<p class="description"><?php esc_html_e( 'درصد کميسيون اين کارمند از هر پروژه (0 تا 100).', 'employee-management' ); ?></p>
+					</td>
+				</tr>
+				<?php endif; ?>
+			</tbody>
+		</table>
+		<?php
+	}
+
+	/**
+	 * Save bank card and commission fields from WP user profile.
+	 *
+	 * @param int $user_id User ID being saved.
+	 * @return void
+	 */
+	public function save_user_profile_fields( $user_id ) {
+		if ( ! isset( $_POST['emp_profile_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['emp_profile_nonce'] ) ), 'emp_save_profile_' . $user_id ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'edit_user', $user_id ) ) {
+			return;
+		}
+
+		global $wpdb;
+
+		// Save bank card (only if a new non-empty value is provided).
+		$raw_card = isset( $_POST['emp_card_number'] ) ? sanitize_text_field( wp_unslash( $_POST['emp_card_number'] ) ) : '';
+		$card     = preg_replace( '/\D+/', '', $raw_card );
+
+		if ( ! empty( $card ) ) {
+			if ( strlen( $card ) < 16 || strlen( $card ) > 19 ) {
+				// Invalid card length; skip silently.
+			} else {
+				$encrypted = EMP_Helpers::encrypt_card( $card );
+				$existing  = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}emp_bank_info WHERE user_id = %d", $user_id ) );
+
+				if ( $existing ) {
+					$wpdb->update(
+						$wpdb->prefix . 'emp_bank_info',
+						array( 'card_number' => $encrypted, 'updated_at' => current_time( 'mysql' ) ),
+						array( 'user_id' => $user_id ),
+						array( '%s', '%s' ),
+						array( '%d' )
+					);
+				} else {
+					$wpdb->insert(
+						$wpdb->prefix . 'emp_bank_info',
+						array( 'user_id' => $user_id, 'card_number' => $encrypted, 'updated_at' => current_time( 'mysql' ) ),
+						array( '%d', '%s', '%s' )
+					);
+				}
+
+				EMP_Helpers::log_action( get_current_user_id(), 'bank_card_updated', 'user', $user_id );
+			}
+		}
+
+		// Save commission (admin only).
+		if ( current_user_can( 'emp_manage_employees' ) && isset( $_POST['emp_commission_profile'] ) ) {
+			$commission = min( 100.0, max( 0.0, (float) wp_unslash( $_POST['emp_commission_profile'] ) ) );
+			$emp_exists = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}emp_employees WHERE user_id = %d", $user_id ) );
+
+			if ( $emp_exists ) {
+				$wpdb->update(
+					$wpdb->prefix . 'emp_employees',
+					array( 'commission_percent' => $commission, 'updated_at' => current_time( 'mysql' ) ),
+					array( 'user_id' => $user_id ),
+					array( '%f', '%s' ),
+					array( '%d' )
+				);
+				EMP_Helpers::log_action( get_current_user_id(), 'commission_updated', 'user', $user_id, array( 'commission' => $commission ) );
+			}
+		}
 	}
 }
 

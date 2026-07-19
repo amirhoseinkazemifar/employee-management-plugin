@@ -15,19 +15,25 @@ class EMP_WooCommerce {
 
 		add_action( 'add_meta_boxes', array( $this, 'register_product_meta_box' ) );
 		add_action( 'save_post_product', array( $this, 'save_product_meta' ), 10, 2 );
+		// Hardcoded hooks for the two most common trigger statuses.
 		add_action( 'woocommerce_order_status_processing', array( $this, 'create_projects_from_order' ) );
 		add_action( 'woocommerce_order_status_completed', array( $this, 'create_projects_from_order' ) );
 		add_action( 'init', array( $this, 'register_configured_status_hook' ) );
 		add_action( 'add_meta_boxes', array( $this, 'register_order_meta_box' ) );
+		add_action( 'wp_ajax_emp_create_order_projects', array( $this, 'ajax_create_order_projects' ) );
 	}
 
 	/**
-	 * Hook configured order status.
+	 * Hook configured order status (skips processing/completed already registered above).
 	 *
 	 * @return void
 	 */
 	public function register_configured_status_hook() {
 		$status = sanitize_key( (string) get_option( 'emp_project_trigger_status', 'processing' ) );
+		// Avoid duplicate registration for statuses hooked in the constructor.
+		if ( in_array( $status, array( 'processing', 'completed' ), true ) ) {
+			return;
+		}
 		add_action( 'woocommerce_order_status_' . $status, array( $this, 'create_projects_from_order' ) );
 	}
 
@@ -145,18 +151,32 @@ class EMP_WooCommerce {
 		global $wpdb;
 		$projects_table = $wpdb->prefix . 'emp_projects';
 		$tasks_table    = $wpdb->prefix . 'emp_project_tasks';
+		$auto_assign    = wc_string_to_bool( (string) get_option( 'emp_auto_assign', 'yes' ) );
 
 		foreach ( $order->get_items() as $item_id => $item ) {
 			$product_id = (int) $item->get_product_id();
 			$existing   = (int) $wpdb->get_var(
 				$wpdb->prepare(
 					"SELECT id FROM {$projects_table} WHERE order_id = %d AND order_item_id = %d",
-					$order_id,
-					$item_id
+					(int) $order_id,
+					(int) $item_id
 				)
 			);
 
 			if ( $existing > 0 ) {
+				// Project exists; attempt auto-assign if still unassigned.
+				if ( $auto_assign ) {
+					$unassigned = (int) $wpdb->get_var(
+						$wpdb->prepare(
+							"SELECT id FROM {$projects_table} WHERE id = %d AND (employee_id IS NULL OR employee_id = 0) AND status = %s",
+							$existing,
+							'pending'
+						)
+					);
+					if ( $unassigned > 0 ) {
+						$this->auto_assign_project( $existing );
+					}
+				}
 				continue;
 			}
 
@@ -198,11 +218,11 @@ class EMP_WooCommerce {
 				);
 			}
 
-			if ( wc_string_to_bool( (string) get_option( 'emp_auto_assign', 'yes' ) ) ) {
+			if ( $auto_assign ) {
 				$this->auto_assign_project( $project_id );
 			}
 
-			EMP_Helpers::log_action( get_current_user_id(), 'project_created_from_order', 'order', $order_id, array( 'project_id' => $project_id, 'order_item_id' => $item_id ) );
+			EMP_Helpers::log_action( get_current_user_id(), 'project_created_from_order', 'order', (int) $order_id, array( 'project_id' => $project_id, 'order_item_id' => $item_id ) );
 		}
 	}
 
@@ -256,7 +276,7 @@ class EMP_WooCommerce {
 	/**
 	 * Render order project status metabox.
 	 *
-	 * @param WP_Post $post Order post.
+	 * @param WP_Post|WC_Order $post Order post or WC_Order (HPOS).
 	 * @return void
 	 */
 	public function render_order_meta_box( $post ) {
@@ -264,19 +284,27 @@ class EMP_WooCommerce {
 			return;
 		}
 
-		$order = wc_get_order( $post->ID );
+		// Under WooCommerce HPOS the argument is a WC_Order, not a WP_Post.
+		if ( $post instanceof WC_Order ) {
+			$order = $post;
+		} else {
+			$order = wc_get_order( $post->ID );
+		}
+
 		if ( ! $order ) {
 			return;
 		}
 
 		global $wpdb;
 		$employees = get_users( array( 'role__in' => array( 'seller', 'ticket_manager' ) ) );
+		$order_id  = (int) $order->get_id();
+		$status    = $order->get_status();
 
 		foreach ( $order->get_items() as $item_id => $item ) {
 			$project = $wpdb->get_row(
 				$wpdb->prepare(
 					"SELECT * FROM {$wpdb->prefix}emp_projects WHERE order_id = %d AND order_item_id = %d",
-					(int) $order->get_id(),
+					$order_id,
 					(int) $item_id
 				)
 			);
@@ -291,8 +319,39 @@ class EMP_WooCommerce {
 				echo '</select>';
 			} else {
 				echo '<p>' . esc_html__( 'هنوز پروژه ساخته نشده است.', 'employee-management' ) . '</p>';
+				if ( in_array( $status, array( 'processing', 'completed' ), true ) && current_user_can( 'emp_manage_projects' ) ) {
+					echo '<button type="button" class="button button-small emp-create-order-projects" data-order-id="' . esc_attr( (string) $order_id ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'emp_create_order_projects_' . $order_id ) ) . '">' . esc_html__( 'ايجاد پروژه', 'employee-management' ) . '</button>';
+					echo '<script>
+					jQuery(function($){
+						$(document).on("click",".emp-create-order-projects",function(){
+							var btn=$(this),orderId=btn.data("order-id"),nonce=btn.data("nonce");
+							btn.prop("disabled",true).text("' . esc_js( __( 'در حال ايجاد...', 'employee-management' ) ) . '");
+							$.post(ajaxurl,{action:"emp_create_order_projects",order_id:orderId,nonce:nonce},function(res){
+								if(res.success){location.reload();}else{btn.prop("disabled",false).text("' . esc_js( __( 'ايجاد پروژه', 'employee-management' ) ) . '");}
+							});
+						});
+					});
+					</script>';
+				}
 			}
 			echo '</div>';
 		}
+	}
+
+	/**
+	 * AJAX: create projects for an existing order on demand.
+	 *
+	 * @return void
+	 */
+	public function ajax_create_order_projects() {
+		$order_id = absint( wp_unslash( $_POST['order_id'] ?? 0 ) );
+		check_ajax_referer( 'emp_create_order_projects_' . $order_id, 'nonce' );
+
+		if ( ! current_user_can( 'emp_manage_projects' ) ) {
+			wp_send_json_error( array( 'message' => __( 'دسترسي غيرمجاز.', 'employee-management' ) ), 403 );
+		}
+
+		$this->create_projects_from_order( $order_id );
+		wp_send_json_success( array( 'message' => __( 'پروژه‌ها ايجاد شدند.', 'employee-management' ) ) );
 	}
 }

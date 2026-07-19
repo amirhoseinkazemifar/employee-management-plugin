@@ -11,7 +11,7 @@ class EMP_DB {
 	 * @return string
 	 */
 	public static function get_db_version() {
-		return '1.0.0';
+		return '1.1.0';
 	}
 
 	/**
@@ -33,6 +33,7 @@ class EMP_DB {
 			id bigint(20) NOT NULL AUTO_INCREMENT,
 			user_id bigint(20) NOT NULL,
 			status varchar(20) NOT NULL DEFAULT 'active',
+			commission_percent decimal(5,2) NOT NULL DEFAULT '0.00',
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),

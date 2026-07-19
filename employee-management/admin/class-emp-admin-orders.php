@@ -67,7 +67,13 @@ class EMP_Admin_Orders {
 	 * @return void
 	 */
 	public function render_meta_box( $post_or_order ) {
-		$order_id = $post_or_order instanceof WC_Order ? $post_or_order->get_id() : ( $post_or_order instanceof WP_Post ? (int) $post_or_order->ID : 0 );
+		if ( $post_or_order instanceof WC_Order ) {
+			$order_id = $post_or_order->get_id();
+		} elseif ( $post_or_order instanceof WP_Post ) {
+			$order_id = (int) $post_or_order->ID;
+		} else {
+			$order_id = 0;
+		}
 		$this->render_order_projects_summary( $order_id, true );
 	}
 
