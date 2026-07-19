@@ -1,0 +1,7 @@
+body.rtl .emp-chat-view .send{flex-direction:row-reverse}
+body.rtl .emp-chat-view .receive{align-self:flex-start}
+body.rtl .emp-panel-view .notify-count{left:6px;right:auto}
+body.rtl .emp-chat-view .chat-input,
+body.rtl .emp-panel-view .bankrow,
+body.rtl .emp-panel-view .btns,
+body.rtl .emp-panel-view .tabs{direction:rtl}
